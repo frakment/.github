@@ -1,8 +1,12 @@
-# Frakment GitHub Workflows
+# Frakment GitHub Resources
 
-This repository hosts reusable GitHub Actions workflows for Frakment repositories.
+This repository hosts default community health files and reusable GitHub Actions workflows for Frakment repositories.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the shared contribution process and [GOVERNANCE.md](GOVERNANCE.md) for contributor levels and repository access.
+The root-level `CODE_OF_CONDUCT.md` and `SUPPORT.md` provide organization defaults.
+
+Each repository keeps its own `CONTRIBUTING.md` and `SECURITY.md` so instructions and security scope match that project's workflows and code.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the shared contribution process and [GOVERNANCE.md](GOVERNANCE.md) for organization governance and repository permission principles.
 
 Reusable workflows do not run in another repository on their own, so each repository must add a small caller workflow that selects the desired reusable workflow and its trigger.
 
