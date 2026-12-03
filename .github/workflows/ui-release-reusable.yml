@@ -55,15 +55,15 @@ jobs:
             version=$(node -p "require('./$pkg').version")
             tag="${name}@${version}"
             on_npm=false
-            for attempt in $(seq 1 12); do
+            for attempt in $(seq 1 60); do
               if npm view "$name@$version" version \
                 --registry=https://registry.npmjs.org/ \
-                --userconfig=/dev/null >/dev/null; then
+                --userconfig=/dev/null >/dev/null 2>&1; then
                 on_npm=true
                 break
               fi
-              if [ "$attempt" -lt 12 ]; then
-                echo "Attempt $attempt: $tag is not visible on npm yet; retrying in 10s..."
+              if [ "$attempt" -lt 60 ]; then
+                echo "Attempt $attempt/60: $tag is not visible on npm yet; retrying in 10s..."
                 sleep 10
               fi
             done
