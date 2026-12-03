@@ -14,13 +14,11 @@ Maintainer responsibilities and repository permissions are assigned by the proje
 
 ## Changes and reviews
 
-Contributions from people who are not repository owners are submitted through pull requests.
+Contributors without write access can contribute through a fork and pull request.
 
-Owners and maintainers should use pull requests when another reviewer is available.
+Contributors with write access may push to branches allowed by the repository's GitHub permissions and active branch protection rules.
 
-Direct pushes by a repository owner are permitted only for repository administration or urgent maintenance, and only when the active branch protection rules explicitly allow the push.
-
-This exception does not permit bypassing required reviews, status checks, or other protections. If repository rules require a pull request, a pull request remains mandatory.
+Branch protection requirements apply to everyone; do not bypass required reviews or checks. GitHub permissions and branch protection rules determine who may push or merge.
 
 Each repository documents its own required checks and any repository-specific exceptions in its contribution guide.
 
