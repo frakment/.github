@@ -35,6 +35,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Changesets detects pnpm from pnpm-workspace.yaml and invokes pnpm publish.
       - name: Create Release PR or Publish
+        id: changesets
         uses: changesets/action@6a0a831ff30acef54f2c6aa1cbbc1096b066edaf
         with:
           publish: pnpm run release
@@ -44,41 +45,35 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.token }}
           NPM_CONFIG_PROVENANCE: true
-      - name: Ensure version tags exist for published packages
-        if: always()
+      - name: Ensure GitHub releases exist for published packages
+        if: steps.changesets.outputs.hasChangesets != 'true'
         env:
           GH_TOKEN: ${{ secrets.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          echo "Waiting 30s for npm registry propagation..."
-          sleep 30
           for pkg in packages/*/package.json; do
             name=$(node -p "require('./$pkg').name")
             version=$(node -p "require('./$pkg').version")
             tag="${name}@${version}"
             on_npm=false
-            for attempt in 1 2 3 4; do
-              if npm view "$name@$version" version >/dev/null 2>&1; then
+            for attempt in $(seq 1 12); do
+              if npm view "$name@$version" version \
+                --registry=https://registry.npmjs.org/ \
+                --userconfig=/dev/null >/dev/null; then
                 on_npm=true
                 break
               fi
-              if [ "$attempt" -lt 4 ]; then
-                echo "Attempt $attempt: $tag not on npm yet, retry in 10s..."
+              if [ "$attempt" -lt 12 ]; then
+                echo "Attempt $attempt: $tag is not visible on npm yet; retrying in 10s..."
                 sleep 10
               fi
             done
             if [ "$on_npm" = false ]; then
-              echo "Skip $tag (not on npm after retries)"
-              continue
-            fi
-            if ! git rev-parse "$tag" >/dev/null 2>&1; then
-              git tag -a "$tag" -m "$tag"
-              git push origin "$tag" || true
+              echo "::error::Package $tag was not published or is not accessible."
+              exit 1
             fi
             if ! gh release view "$tag" >/dev/null 2>&1; then
               latest_flag="--latest=false"
               if [ "$name" = "frakment" ]; then latest_flag="--latest"; fi
-              gh release create "$tag" --title "$tag" --notes "Release $tag" --verify-tag $latest_flag || true
+              gh release create "$tag" --title "$tag" --notes "Release $tag" --target "$GITHUB_SHA" $latest_flag
             fi
           done
