@@ -29,7 +29,7 @@ jobs:
         run: |
           pip install zizmor==1.32.0
           zizmor --format=sarif repo/.github/workflows shared-workflows/.github/workflows > zizmor.sarif
-      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
         if: always()
         with:
           sarif_file: zizmor.sarif
