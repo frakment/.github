@@ -18,7 +18,9 @@ Contributions from people who are not repository owners are submitted through pu
 
 Owners and maintainers should use pull requests when another reviewer is available.
 
-Direct pushes by a repository owner are limited to repository administration or urgent maintenance and must follow that repository's branch protection rules.
+Direct pushes by a repository owner are permitted only for repository administration or urgent maintenance, and only when the active branch protection rules explicitly allow the push.
+
+This exception does not permit bypassing required reviews, status checks, or other protections. If repository rules require a pull request, a pull request remains mandatory.
 
 Each repository documents its own required checks and any repository-specific exceptions in its contribution guide.
 

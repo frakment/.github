@@ -6,7 +6,11 @@ Anyone may report an issue, join a discussion, or propose a change through a pul
 
 Check the repository's own contribution guide for its development and validation steps.
 
-All changes to a protected default branch must be submitted through a pull request, including changes from Developers and Maintainers.
+Changes to protected default branches normally go through a pull request, including changes from Developers and Maintainers.
+
+A repository owner may push directly only for repository administration or urgent maintenance, and only when the active branch protection rules explicitly permit the push.
+
+This narrow exception never permits bypassing required reviews, status checks, or other protections; if repository rules require a pull request, one is still mandatory.
 
 The owner reviews pull requests and is the only person who merges changes to protected default branches.
 
