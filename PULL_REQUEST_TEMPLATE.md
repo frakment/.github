@@ -8,12 +8,11 @@
 
 ## Validation
 
-<!-- List the commands you ran and their results. -->
+<!-- GitHub Actions runs the required checks automatically. Mention any manual checks if relevant. -->
 
 ## Checklist
 
 - [ ] The change matches the repository's scope and contribution guide.
-- [ ] Relevant checks were run and their results are listed above.
+- [ ] User-facing documentation and release notes are updated when relevant.
 - [ ] A changeset is included when the repository requires one for a published change.
-- [ ] Commits are signed off with `git commit -s` (DCO).
 - [ ] No credentials, private information, or unrelated files are included.

@@ -6,8 +6,12 @@ Anyone may report an issue, join a discussion, or propose a change through a pul
 
 Check the repository's own contribution guide for its development and validation steps.
 
-All changes to a protected default branch must be submitted through a pull request, including changes from Developers and Maintainers.
+Contributors without write access can contribute through a fork and pull request.
 
-The owner reviews pull requests and is the only person who merges changes to protected default branches.
+Contributors with write access may push to branches allowed by the repository's GitHub permissions and active branch protection rules.
+
+Changes to `main` in every Frakment repository go through a pull request, regardless of contributor role. One approval and any CI checks required by the repository are needed before merge.
+
+GitHub permissions and branch protection rules determine who may push to other branches. Do not bypass required checks or protections.
 
 See the [Frakment contributor governance guide](https://github.com/frakment/.github/blob/main/GOVERNANCE.md) for contributor levels, promotion, Teams, and repository access.

@@ -111,15 +111,15 @@ jobs:
         run: ${{ matrix.pm }} run registry:build
       - name: Check for drift
         run: |
-          if [ -n "$(git status --porcelain apps/web/public/r apps/web/public/skills apps/native/public/r)" ]; then
+          if [ -n "$(git status --porcelain apps/public/r apps/public/skills)" ]; then
             echo "::error::Registry artifacts are stale."
             echo "::error::Run '${{ matrix.pm }} run registry:build' locally and commit the result."
             echo ""
             echo "Changed files:"
-            git status --porcelain apps/web/public/r apps/web/public/skills apps/native/public/r
+            git status --porcelain apps/public/r apps/public/skills
             echo ""
             echo "Diff:"
-            git diff apps/web/public/r apps/web/public/skills apps/native/public/r
+            git diff apps/public/r apps/public/skills
             exit 1
           fi
           echo "Registry artifacts are in sync with source."
@@ -140,14 +140,14 @@ jobs:
           cache-dependency-path: package-lock.json
       - name: Install (npm)
         run: npm ci
-      - name: Check apps/web/styles/theme.css in sync with CLI template
+      - name: Check apps/styles/theme.css in sync with CLI template
         run: |
-          if ! diff -q apps/web/styles/theme.css packages/cli/templates/theme.css; then
-            echo "::error::apps/web/styles/theme.css and packages/cli/templates/theme.css have drifted."
-            echo "::error::Run: cp apps/web/styles/theme.css packages/cli/templates/theme.css"
+          if ! diff -q apps/styles/theme.css packages/cli/templates/theme.css; then
+            echo "::error::apps/styles/theme.css and packages/cli/templates/theme.css have drifted."
+            echo "::error::Run: cp apps/styles/theme.css packages/cli/templates/theme.css"
             echo ""
             echo "Diff:"
-            diff -u apps/web/styles/theme.css packages/cli/templates/theme.css || true
+            diff -u apps/styles/theme.css packages/cli/templates/theme.css || true
             exit 1
           fi
           echo "theme.css is in sync with CLI template."
@@ -187,3 +187,25 @@ jobs:
       - name: Audit package signatures
         if: matrix.pm == 'npm'
         run: npm audit signatures
+
+  required:
+    name: required
+    if: always()
+    needs: [lint-and-format, typecheck, registry-drift, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required CI jobs
+        env:
+          LINT_AND_FORMAT: ${{ needs.lint-and-format.result }}
+          TYPECHECK: ${{ needs.typecheck.result }}
+          REGISTRY_DRIFT: ${{ needs.registry-drift.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          failed=0
+          for result in "$LINT_AND_FORMAT" "$TYPECHECK" "$REGISTRY_DRIFT" "$TEST"; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A required CI job did not succeed ($result)."
+              failed=1
+            fi
+          done
+          exit "$failed"
