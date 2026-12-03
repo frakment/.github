@@ -187,3 +187,25 @@ jobs:
       - name: Audit package signatures
         if: matrix.pm == 'npm'
         run: npm audit signatures
+
+  required:
+    name: required
+    if: always()
+    needs: [lint-and-format, typecheck, registry-drift, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required CI jobs
+        env:
+          LINT_AND_FORMAT: ${{ needs.lint-and-format.result }}
+          TYPECHECK: ${{ needs.typecheck.result }}
+          REGISTRY_DRIFT: ${{ needs.registry-drift.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          failed=0
+          for result in "$LINT_AND_FORMAT" "$TYPECHECK" "$REGISTRY_DRIFT" "$TEST"; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A required CI job did not succeed ($result)."
+              failed=1
+            fi
+          done
+          exit "$failed"

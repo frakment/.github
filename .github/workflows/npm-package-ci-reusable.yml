@@ -67,3 +67,18 @@ jobs:
           node-version: 24.22.3
       - run: npm audit signatures
         if: matrix.pm == 'npm'
+
+  required:
+    name: required
+    if: always()
+    needs: [verify]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify package checks
+        env:
+          VERIFY: ${{ needs.verify.result }}
+        run: |
+          if [ "$VERIFY" != "success" ]; then
+            echo "::error::A required package verification job did not succeed ($VERIFY)."
+            exit 1
+          fi
