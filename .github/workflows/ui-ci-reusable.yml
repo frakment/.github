@@ -125,6 +125,9 @@ jobs:
           echo "Registry artifacts are in sync with source."
       - name: Registry audit
         run: ${{ matrix.pm }} run registry:audit
+      - name: Validate registry (pnpm)
+        if: matrix.pm == 'pnpm'
+        run: pnpm registry:validate
 
   theme-drift:
     runs-on: ubuntu-latest

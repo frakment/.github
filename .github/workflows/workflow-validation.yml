@@ -1,0 +1,30 @@
+name: Workflow validation
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install pinned validators
+        run: |
+          python -m pip install --disable-pip-version-check zizmor==1.32.0 PyYAML==6.0.2
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+      - name: Validate YAML and GitHub Actions syntax
+        run: |
+          "$(go env GOPATH)/bin/actionlint" -color
+      - name: Validate reusable workflow contracts and static policies
+        run: python .github/scripts/validate-workflow-contracts.py
+      - name: Scan workflows for security issues
+        run: zizmor --format plain .github/workflows
