@@ -36,7 +36,7 @@ jobs:
       # Changesets detects pnpm from pnpm-workspace.yaml and invokes pnpm publish.
       - name: Create Release PR or Publish
         id: changesets
-        uses: changesets/action@6a0a831ff30acef54f2c6aa1cbbc1096b066edaf
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a
         with:
           publish: pnpm run release
           version: pnpm run version:packages
